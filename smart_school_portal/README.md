@@ -1,29 +1,6 @@
-# Smart School Parent Portal | Odoo 20.0.1.0.0
+# School parent portal | 20.0.1.2.0
 
-This bundle adds a read-only My School area to the native customer portal. It includes the five Step 5 modules unchanged. Install smart_school_portal to pull in the complete dependency chain. Existing staff should use School in the backend. Guardians use Odoo's portal login and My Account → My School.
-
-## Staging installation
-
-1. Use an Odoo 20 instance that supports custom Python add-ons, Python packages and system libraries. Back up the database and filestore. Test the rollout on a copy first.
-2. Put the six folders side by side under a custom add-ons directory. Keep a single copy of each technical module. When upgrading from the supplied Step 5 bundle, only the smart_school_portal folder is new.
-3. Install WeasyPrint 70.0 into the same Python environment used by Odoo. The host needs its runtime libraries including Pango and fonts appropriate for student names and currencies. The sample host had Latin and Gujarati fonts. The requirements file is in smart_school_portal. Install from the parent of that folder.
-
-```sh
-python -m pip install -r smart_school_portal/requirements.txt
-python -c "from weasyprint import HTML; assert HTML(string='School').write_pdf().startswith(b'%PDF')"
-```
-
-4. Include the custom folder together with the standard add-on directories in addons_path. Restart Odoo. Update Apps List in developer mode and activate **Smart School - Parent Portal**. Alternatively use the server command below with a configured database connection and add-ons path.
-
-```sh
-odoo -d school_staging -i smart_school_portal --stop-after-init
-```
-
-5. For a later update of the installed bundle, use the update command. The reports in this portal are generated on demand. No additional PDF service is needed. Staff printing in the other add-ons still uses the server's own Odoo report configuration.
-
-```sh
-odoo -d school_staging -u smart_school_core,smart_school_academics,smart_school_fees,smart_school_services,smart_school_operations,smart_school_portal --stop-after-init
-```
+This is a component of School Management System. Use smart_school_communications/README.md for installation and upgrades. The combined release checks and demo instructions are in smart_school_communications/QA.md.
 
 ## Link a guardian
 
@@ -45,17 +22,3 @@ Draft registers, unpublished results and unpublished correction versions are omi
 This module adds read restrictions on linked school invoices, their linked credit notes and invoice lines for external users. These bills are shown through My School. The standard external invoice detail route redirects linked documents to My School. Ordinary business invoices retain the usual Odoo portal rights. Review this change with accounting before installing if the school uses standard customer invoice links, e-commerce or online collection. This version does not implement online payment.
 
 The portal grants no blanket school-model access. It reads the permitted records server-side and passes selected values into QWeb. Each PDF is rendered in memory without creating a shared file. Review separately issued copies, shared file links, mail attachments, third-party controllers, custom account rules and the public web server's caching configuration independently. Use HTTPS and preserve the private no-store response headers. No reverse proxy or external app was tested here.
-
-## Optional fictional demo
-
-Use these commands only on a new, disposable database. The example sets up school users, sample accounting entries and a test payment configuration. It uses no real personal data. Run from the custom add-ons directory after the dependency setup. Use the sample prefix shown so the included scripts accept the database name.
-
-```sh
-odoo -d ss5_demo_parent -i smart_school_portal --with-demo --stop-after-init
-odoo shell -d ss5_demo_parent < smart_school_operations/qa/grade_demo.py
-odoo shell -d ss5_demo_parent < smart_school_portal/qa/enable_demo.py
-```
-
-In this test database the administrator can set a temporary local password for raj.patel@example.invalid. There is no bundled password. Sign in with that portal account. Choose Aarav and 2025-26 for INR 10,000 due, 92% attendance and the 88% published result. Select 2026-27 for the separate INR 35,000 invoice. Mira has academic access only. The guide shows an example company name and teacher name applied only to the visual demonstration database.
-
-Read QA.md for verification details. Author Smart School Project and license OPL-1 are provisional packaging choices for the intended commercial project. Enterprise, a live school launch, app store publication and management dashboards are outside this step.

@@ -1,3 +1,5 @@
+> Historical component test record. Use smart_school_communications/QA.md for the current combined release and installation checks.
+
 # Parent portal checks | Step 6
 
 Observed on 27 December 2026 with Odoo 20.0-20261227 Community, PostgreSQL 16.2, Python 3.12 and WeasyPrint 70.0. The database fixtures contain fictional names and school transactions. No external users were contacted.
