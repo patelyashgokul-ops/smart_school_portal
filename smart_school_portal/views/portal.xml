@@ -1,0 +1,190 @@
+<odoo>
+  <record id="my_school_entry" model="portal.entry">
+    <field name="name">My School</field>
+    <field name="url">/my/school</field>
+    <field name="description">Choose a child and view school records by year</field>
+    <field name="image" type="bytes" file="smart_school_portal/static/description/icon.png"/>
+    <field name="sequence">8</field>
+  </record>
+  <template id="school_breadcrumbs" inherit_id="portal.portal_breadcrumbs">
+    <xpath expr="//ol" position="inside">
+      <li t-if="page_name == 'my_school'" class="breadcrumb-item active">My School</li>
+    </xpath>
+  </template>
+
+  <template id="my_school" name="My School">
+    <t t-call="portal.portal_layout" additional_title.translate="My School">
+      <main class="ssp" id="school">
+        <div t-if="not profile" class="ss-box ss-empty">
+          <h1>My School</h1>
+          <p>No student records are currently shared with this account. Ask the school office to check your guardian link and its dates.</p>
+          <a href="/my/home">Return to my account</a>
+        </div>
+        <t t-else="">
+          <t t-set="academic" t-value="profile.get('academic')"/>
+          <t t-set="fees" t-value="profile.get('finance')"/>
+          <t t-set="attendance" t-value="academic and academic['attendance']"/>
+          <t t-set="cards" t-value="academic and academic['results']"/>
+          <div class="ss-top">
+            <div class="ss-title"><span class="ss-school-icon" aria-hidden="true"><svg class="ss-ico ss-graduation-cap" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 9l10-5 10 5-10 5-10-5Z M6 11v6q6 5 12 0v-6 M22 9v7"/></svg></span><span t-out="profile['school']"/></div>
+            <details class="ss-switch" t-if="len(children) > 1">
+              <summary><svg class="ss-ico ss-users" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z M2 20v-1a5.5 5 0 0 1 11 0v1 M16 5a3.5 3.5 0 0 1 0 7 M17 14q5 1 5 6"/></svg> My children (<t t-out="len(children)"/>) <svg class="ss-ico ss-angle-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg></summary>
+              <div class="ss-menu">
+                <a t-foreach="children" t-as="child" t-att-href="child['url']" t-att-aria-current="'page' if child['current'] else None">
+                  <b t-out="child['name']"/><small><t t-out="child['number']"/> · <t t-out="child['school']"/></small>
+                </a>
+              </div>
+            </details>
+          </div>
+          <div class="ss-hero">
+            <div class="ss-id">
+              <div class="ss-avatar" aria-hidden="true" t-out="profile['initials']"/>
+              <div><h1 t-out="profile['student']"/>
+                <div class="ss-meta">
+                  <t t-if="academic"><span><t t-out="academic['grade']"/> · <t t-out="academic['section']"/></span><span>Roll <t t-out="academic['roll']"/></span></t>
+                  <span t-out="profile['admission']"/>
+                </div>
+              </div>
+            </div>
+            <nav class="ss-years" aria-label="Academic year">
+              <small>Academic year</small>
+              <div><a t-foreach="years" t-as="year" t-att-aria-current="'page' if year['current'] else None" t-att-href="year['url']" t-out="year['name']"/></div>
+            </nav>
+          </div>
+          <div class="ss-stats">
+            <a t-if="fees" href="#fees" class="ss-stat ss-money">
+              <span class="ss-badge"><svg class="ss-ico ss-credit-card" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z M2 10h20 M6 15h4"/></svg></span>
+              <div><small>Balance for this year</small>
+                <b t-foreach="fees['balances']" t-as="amount" t-out="amount"/>
+                <strong t-if="not fees['bills']">No bills yet</strong>
+              </div>
+              <svg class="ss-ico ss-angle-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg>
+            </a>
+            <a t-if="academic" href="#attendance" class="ss-stat ss-att">
+              <span class="ss-badge"><svg class="ss-ico ss-calendar-check-o" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z M7 3v4 M17 3v4 M3 10h18 M9 15l2 2 4-4"/></svg></span>
+              <div><small>Attendance</small><b t-if="attendance['rate']" t-out="attendance['rate']"/><strong t-else="">No attendance yet</strong></div>
+              <svg class="ss-ico ss-angle-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg>
+            </a>
+            <a t-if="academic" href="#results" class="ss-stat ss-result">
+              <span class="ss-badge"><svg class="ss-ico ss-bar-chart" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18 M8 16v-5 M13 16V5 M18 16V9"/></svg></span>
+              <div><small>Latest result</small><b t-if="cards"><t t-out="cards[0]['percent']"/> <em t-if="cards[0]['pass']">Pass</em><em class="ss-fail" t-else="">Fail</em></b><strong t-else="">No result yet</strong></div>
+              <svg class="ss-ico ss-angle-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg>
+            </a>
+          </div>
+
+          <div t-att-class="'ss-columns' if academic else 'ss-columns ss-wide'">
+            <div class="ss-stack">
+              <section t-if="fees" class="ss-box" id="fees">
+                <h2>School fees</h2>
+                <p class="ss-hint" t-if="not fees['bills']">No invoices have been posted for this year.</p>
+                <article t-foreach="fees['bills']" t-as="bill" class="ss-article">
+                  <div class="ss-row"><b t-out="bill['plan']"/><span class="ss-label">Installment <t t-out="bill['installment']"/></span></div>
+                  <p class="ss-hint"><t t-out="bill['number']"/> · Due <t t-out="bill['due']"/></p>
+                  <dl class="ss-data">
+                    <div><dt>Invoice total</dt><dd t-out="bill['total']"/></div>
+                    <div><dt>Payments applied</dt><dd t-out="bill['paid']"/></div>
+                    <div t-if="bill['credits']"><dt>Credit notes</dt><dd t-out="bill['credits']"/></div>
+                    <div t-foreach="bill['adjustments']" t-as="adj"><dt>Adjustment · <t t-out="adj['date']"/></dt><dd t-out="adj['amount']"/></div>
+                    <div class="ss-balance"><dt>Balance</dt><dd t-out="bill['balance']"/></div>
+                  </dl>
+                  <details class="ss-disclose">
+                    <summary>Fee breakdown</summary>
+                    <dl class="ss-data">
+                      <div t-foreach="bill['components']" t-as="line"><dt t-out="line['label']"/><dd t-out="line['value']"/></div>
+                    </dl>
+                  </details>
+                  <div class="ss-receipt ss-row" t-foreach="bill['receipts']" t-as="p">
+                    <span><b t-out="p['amount']"/><small t-out="p['date']"/></span>
+                    <a class="ss-link" t-att-href="p['href']" download=""><svg class="ss-ico ss-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg> Receipt PDF</a>
+                  </div>
+                </article>
+              </section>
+              <section t-if="academic" id="attendance" class="ss-box">
+                <div class="ss-row"><h2>Attendance</h2><b class="ss-rate" t-out="attendance['rate']"/></div>
+                <p class="ss-hint" t-if="not attendance['months']">No daily registers have been confirmed for this year.</p>
+                <t t-else="">
+                  <div class="ss-bar" t-if="attendance['rate']"><span t-att-style="'width:' + attendance['rate']"/></div>
+                  <div class="ss-legend">
+                    <span><i class="ss-dot present"/><b t-out="attendance['present']"/> Present</span>
+                    <span><i class="ss-dot absent"/><b t-out="attendance['absent']"/> Absent</span>
+                    <span><i class="ss-dot leave"/><b t-out="attendance['leave']"/> Excused</span>
+                  </div>
+                  <p class="ss-hint">Excused days are excluded from the percentage.</p>
+                  <details class="ss-disclose" t-foreach="attendance['months']" t-as="month">
+                    <summary><t t-out="month['name']"/> · <t t-out="month['present']"/> present</summary>
+                    <div class="ss-days">
+                      <div t-foreach="month['days']" t-as="d" t-att-class="'ss-day ' + d['status']">
+                        <b t-out="d['day']"/>
+                        <small><t t-if="d['status']=='present'">Present</t><t t-elif="d['status']=='absent'">Absent</t><t t-else="">Excused</t> · <t t-out="d['section']"/></small>
+                      </div>
+                    </div>
+                  </details>
+                </t>
+              </section>
+            </div>
+
+            <div t-if="academic" class="ss-stack">
+              <section id="results" class="ss-box">
+                <h2>Exam results</h2>
+                <p class="ss-hint" t-if="not cards">No results have been published for this year.</p>
+                <article class="ss-article" t-foreach="cards" t-as="result">
+                  <div class="ss-row">
+                    <b t-out="result['title']"/>
+                    <em t-if="result['pass']">Pass</em><em class="ss-fail" t-else="">Fail</em>
+                  </div>
+                  <p class="ss-hint">Published <t t-out="result['issued']"/> · Version <t t-out="result['version']"/></p>
+                  <dl class="ss-data ss-marks">
+                    <div t-foreach="result['lines']" t-as="mark">
+                      <dt t-out="mark['name']"/>
+                      <dd t-att-class="'ss-low' if not mark['pass'] else ''">
+                        <t t-if="mark['score'] == 'A'">Absent</t>
+                        <t t-else=""><t t-out="mark['score']"/> / <t t-out="mark['maximum']"/></t>
+                      </dd>
+                    </div>
+                    <div class="ss-score"><dt>Total</dt><dd><t t-out="result['score']"/> · <t t-out="result['percent']"/></dd></div>
+                  </dl>
+                  <a class="ss-link ss-solid" t-att-href="result['href']" download=""><svg class="ss-ico ss-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg> Report card PDF</a>
+                </article>
+              </section>
+
+              <section id="transport" class="ss-box">
+                <h2>School transport</h2>
+                <p class="ss-hint" t-if="not academic['routes']">No bus assignment for this year.</p>
+                <article class="ss-article" t-foreach="academic['routes']" t-as="trip">
+                  <div class="ss-row"><b><svg class="ss-ico ss-bus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 17V6q0-3 3-3h10q3 0 3 3v11q0 2-2 2H6q-2 0-2-2Z M4 7h16 M4 13h16 M7 16h1 M16 16h1 M6 19v2 M18 19v2"/></svg> <t t-out="trip['name']"/></b>
+                    <span class="ss-label">Bus <t t-out="trip['bus']"/></span>
+                  </div>
+                  <p class="ss-hint"><t t-if="trip['inbound']">To school</t><t t-else="">From school</t> · <t t-out="trip['starts']"/> – <t t-out="trip['ends']"/></p>
+                  <div class="ss-trip">
+                    <div><b t-out="trip['pickup']"/><span t-out="trip['from']"/></div>
+                    <svg class="ss-ico ss-long-arrow-right" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h20 M16 6l6 6-6 6"/></svg>
+                    <div><b t-out="trip['drop']"/><span t-out="trip['to']"/></div>
+                  </div>
+                </article>
+              </section>
+            </div>
+          </div>
+          <section t-if="academic" class="ss-box ss-schedule" id="timetable">
+            <h2>Weekly timetable</h2>
+            <p class="ss-hint" t-if="not academic['timetable']">No lessons have been scheduled for this year.</p>
+            <t t-else="">
+              <p class="ss-hint">Times are local to the school. Dates show when each weekly period applies.</p>
+              <div class="ss-week">
+                <div class="ss-period" t-foreach="academic['timetable']" t-as="day">
+                  <h3 t-out="day['day']"/>
+                  <div t-foreach="day['periods']" t-as="slot">
+                    <small><t t-out="slot['start']"/> – <t t-out="slot['end']"/></small>
+                    <b t-out="slot['subject']"/>
+                    <span t-out="slot['teacher']"/>
+                    <span>Room <t t-out="slot['room']"/> · Section <t t-out="slot['section']"/></span>
+                    <small><t t-out="slot['from']"/> – <t t-out="slot['to']"/></small>
+                  </div>
+                </div>
+              </div>
+            </t>
+          </section>
+        </t>
+      </main>
+    </t>
+  </template>
+</odoo>

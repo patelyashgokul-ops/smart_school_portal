@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+school_move_portal_scope,External accounts use My School for school bills,account.move,,r,"[('school_fee_document', '=', False)] if user.share else []"
+school_line_portal_scope,External accounts use My School for school lines,account.move.line,,r,"[('move_id.school_fee_document', '=', False)] if user.share else []"
